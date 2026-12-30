@@ -1,40 +1,29 @@
-# FETO-ArabicRAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)
+# FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)
 
+[![Live App — GitHub Pages](https://img.shields.io/badge/Try%20Live-GitHub%20Pages-111113?style=flat-square)](https://nehalkamal7.github.io/FETO-RAG/)
+[![Live Space — Hugging Face](https://img.shields.io/badge/Live%20Space-Hugging%20Face-111113?style=flat-square&logo=huggingface)](https://huggingface.co/spaces/nehalkamal7/feto-rag)
 > **Part of the FETO Ecosystem** — *Fast execution · Engineered foundations · Turnkey delivery · Orchestrated workflows*
 
-Pure **Python** hybrid **RAG (Retrieval-Augmented Generation)** engine built specifically for **Arabic (RTL) & English (LTR)** documents — **zero paid dependencies, zero external vector DB required**.
+**جرّبه فوراً بدون أي كود أو تحميل!**  
+افتح الرابط مباشرة من الموبايل أو اللاب:
+- **GitHub Pages:** https://nehalkamal7.github.io/FETO-RAG/
+- **Hugging Face Space:** https://huggingface.co/spaces/nehalkamal7/feto-rag
 
 ## Preview
 
-![FETO-ArabicRAG Bilingual UI](docs/screenshot.png)
+![FETO-RAG Bilingual UI](docs/screenshot.png)
 
-## لماذا هذا المشروع؟ (Why FETO-ArabicRAG?)
-معظم أنظمة الـ RAG الجاهزة تفشل مع النصوص العربية بسبب الهمزات (`أ/إ/آ`) والتشكيل والتاء المربوطة (`ة/ه`) والألف المقصورة (`ى/ي`).  
-**FETO-ArabicRAG** يحل المشكلة في Python نظيف من الصفر:
-- **Arabic + English Normalizer:** إزالة التشكيل والتطويل، توحيد الهمزات، تحويل الأرقام الهندية (`٠-٩ → 0-9`)، مع Light Stemming آمن.
-- **Sentence-Aware Bilingual Chunker:** تقطيع يحترم علامات الترقيم العربية والإنجليزية (`؟ . ! ।`) مع Overlap آمن وحساب توكنز أدق للعربية.
-- **Hybrid BM25 + TF-IDF Cosine + RRF:** دمج الترتيبين باستخدام Reciprocal Rank Fusion للوصول لأعلى دقة بدون سيرفرات.
-- **Grounding & Citation Guard:** يرفق رقم المصدر `[doc#C01]` ويحسب نسبة الـ Grounding لتقليل الـ Hallucination.
-- **Local Bilingual Web UI (AR RTL / EN LTR):** واجهة كاملة بالعربي والإنجليزي تُشغّل بأمر Python واحد.
-- **Optional Gemini 2.5 Flash Mode:** إذا أردت توليد إجابة حرة باستخدام `GEMINI_API_KEY` المجاني.
+## Features
+- **Zero-Code Live App (`index.html`):** Works instantly in any browser — Arabic (RTL) & English (LTR), upload `.txt/.md` files, optional Gemini 2.5 Flash key stored only in your browser.
+- **Arabic + English Normalizer:** Removes tashkeel/tatweel, normalizes hamzas (`أ/إ/آ`), `ة/ه`, `ى/ي`, and Arabic-Indic digits (`٠-٩ → 0-9`).
+- **Hybrid BM25 + TF-IDF Cosine + RRF Retrieval:** Grounded answers with chunk citations `[doc#C01]` and hallucination/grounding score.
+- **Pure Python Package + CLI + `pytest`:** Included for developers who want to integrate it into Python backends or run locally.
 
-## Quick Start
+## Optional — Run Python Package Locally
 
 ```bash
 pip install -e .
-
-# 1. Instant bilingual AR + EN demo
-feto-rag demo
-
-# 2. Launch local bilingual RTL/LTR web UI
-feto-rag serve
-
-# 3. Query any folder of .txt / .md files
-feto-rag ask --docs ./my_docs --query "كم يوم اجازة سنوية؟"
-
-# 4. Run tests
+feto-rag demo     # Bilingual AR + EN offline demo
+feto-rag serve    # Local RTL/LTR web server
 pytest -q
 ```
-
-## Architecture
-`normalizer.py` → `chunker.py` → `retriever.py` (`BM25` + `TF-IDF Cosine` + `RRF`) → `engine.py` (Extractive + Grounding Guard + optional Gemini 2.5 Flash) → `cli.py` (CLI + HTTP Server).

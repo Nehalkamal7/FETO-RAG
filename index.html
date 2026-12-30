@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)</title>
+<style>
+:root{--bg:#f7f7f8;--card:#fff;--fg:#111113;--mut:#52525b;--bd:#e4e4e7;--acc:#111113;--acc-fg:#fff;--ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#bbf7d0;}
+html.dark{--bg:#0d0d0f;--card:#141417;--fg:#fafafa;--mut:#a1a1aa;--bd:#27272a;--acc:#fafafa;--acc-fg:#111113;--ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;}
+*{box-sizing:border-box}
+body{font-family:-apple-system,Segoe UI,Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:20px;}
+.wrap{max-width:1080px;margin:0 auto;}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;}
+.logo i{background:var(--acc-fg);border-radius:2px;display:block;}
+.pill{font-size:11.5px;color:var(--mut);border:1px solid var(--bd);background:var(--card);padding:4px 10px;border-radius:99px;font-family:Consolas,monospace;}
+.pill.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd);}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;}
+h2{font-size:12.5px;letter-spacing:.03em;color:var(--mut);margin:0 0 10px;text-transform:uppercase;}
+textarea,input{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;}
+textarea{min-height:190px;resize:vertical;line-height:1.7;}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;}
+button.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
+.ans{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px;line-height:1.75;font-size:14px;margin-top:12px;min-height:70px;unicode-bidi:plaintext;}
+.cite{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12.5px;line-height:1.65;}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd);margin-inline-end:6px;font-family:Consolas,monospace;}
+.meta{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5;}
+.docs-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.config{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.config input{flex:1;min-width:200px;font-family:Consolas,monospace;font-size:12px;}
+.footer{text-align:center;color:var(--mut);font-size:12px;margin-top:18px;}
+.footer a{color:var(--fg);font-weight:600;text-decoration:none;}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo"><i></i><i></i><i></i><i></i></div>
+    <span id="titleTxt">FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)</span>
+  </div>
+  <div class="row" style="margin-top:0;">
+    <span class="pill">BM25 + TF-IDF RRF · Zero Setup</span>
+    <button id="langBtn" type="button">EN</button>
+    <button id="themeBtn" type="button">Dark</button>
+  </div>
+</header>
+
+<div class="card config">
+  <span class="pill" id="keyLbl">Optional Gemini Key</span>
+  <input id="apiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للتشغيل المجاني 100% داخل المتصفح)" />
+  <button id="saveKeyBtn" type="button">حفظ</button>
+  <span class="meta" id="keyNote" style="margin:0;">يُحفظ في المتصفح فقط</span>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2 id="docHdr">المستندات (عربي أو إنجليزي)</h2>
+    <input id="docId" value="policy_ar" placeholder="Document ID" />
+    <div style="height:8px"></div>
+    <textarea id="docText" placeholder="الصق أي مستند عربي أو إنجليزي أو ارفع ملف .txt / .md"></textarea>
+    <div class="row">
+      <button id="addBtn" class="primary" type="button">فهرسة المستند</button>
+      <button id="uploadBtn" type="button">رفع ملف .txt/.md</button>
+      <input id="fileInput" type="file" accept=".txt,.md" style="display:none" />
+      <button id="sampleArBtn" type="button">عينة عربي</button>
+      <button id="sampleEnBtn" type="button">English Sample</button>
+      <button id="clearDocsBtn" type="button">مسح الكل</button>
+    </div>
+    <div class="docs-list" id="docsList"></div>
+    <div class="meta" id="indexStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="askHdr">اسأل مستنداتك</h2>
+    <input id="queryInput" value="كم يوم اجازة سنوية وهل ينفع الشغل عن بعد؟" />
+    <div class="row">
+      <button id="askBtn" class="primary" type="button">بحث واسترجاع موثّق</button>
+      <button id="askAiBtn" type="button">إجابة بـ Gemini 2.5</button>
+      <span class="pill" id="groundPill">—</span>
+    </div>
+    <div class="ans" id="answerBox">اضغط «بحث واسترجاع موثّق» لعرض الإجابة مع المصادر.</div>
+    <h2 style="margin-top:16px" id="citeHdr">المصادر والنتائج الهجينة</h2>
+    <div id="citesBox"></div>
+  </div>
+</div>
+
+<div class="footer">
+  FETO Ecosystem — Fast · Engineered · Turnkey · Orchestrated ·
+  <a href="https://github.com/Nehalkamal7/FETO-RAG" target="_blank" rel="noopener">GitHub (Python + Tests)</a> ·
+  <a href="https://github.com/Nehalkamal7/FETO-Guard" target="_blank" rel="noopener">FETO-Guard</a>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// --- Bilingual Arabic / English Normalizer (matches Python normalizer.py) ---
+const AR_STOP = new Set(["في","من","على","الي","الى","عن","مع","هذا","هذه","ذلك","تلك","التي","الذي","الذين","ما","ماذا","كيف","متي","متى","اين","أين","هل","او","و","ثم","بل","لكن","ان","أن","إن","كان","كانت","يكون","تكون","هي","هو","هم","نحن","انا","انت","كل","بعض","غير","بين","بعد","قبل","حتي","حتى","عند","لا","لم","لن","قد","يا","لي","لك","له","لها","لهم","فيها","فيه","منها","منه","عليه","عليها"]);
+const EN_STOP = new Set(["a","an","and","are","as","at","be","by","for","from","how","in","is","it","of","on","or","that","the","this","to","was","were","what","when","where","which","who","why","will","with","can","do","does","did","have","has","had","not","no"]);
+
+function normAr(s) {
+  return String(s || '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/\u0640/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+function lightStemAr(t) {
+  if (!t || t[0] < '\u0600' || t[0] > '\u06FF') return t;
+  for (const p of ['وال','بال','كال','فال','لل','ال']) {
+    if (t.startsWith(p) && t.length - p.length >= 3) { t = t.slice(p.length); break; }
+  }
+  for (const s of ['يات','ات','ون','ين','ان','ها','هم','نا','كم']) {
+    if (t.endsWith(s) && t.length - s.length >= 3) { t = t.slice(0, -s.length); break; }
+  }
+  return t;
+}
+function tokenize(text) {
+  const m = normAr(text).toLowerCase().match(/[\u0600-\u06FFa-z0-9]+/g) || [];
+  const out = [];
+  for (const tok of m) {
+    if (tok.length <= 1 && !/^\d+$/.test(tok)) continue;
+    if (AR_STOP.has(tok) || EN_STOP.has(tok)) continue;
+    out.push(lightStemAr(tok));
+  }
+  return out;
+}
+function estTokens(text) {
+  const ar = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  return text.trim() ? Math.max(1, Math.ceil(ar / 2.6 + (text.length - ar) / 4)) : 0;
+}
+function chunkText(text, docId, chunkSize = 380, overlap = 80) {
+  const cleaned = text.trim();
+  if (!cleaned) return [];
+  const safeOv = Math.max(0, Math.min(overlap, chunkSize - 1));
+  const sents = cleaned.split(/(?<=[.!?؟۔\n])\s+/).map(s => s.trim()).filter(Boolean);
+  const chunks = []; let cur = []; let curLen = 0; let idx = 0;
+  for (const sent of sents) {
+    if (cur.length && curLen + sent.length + 1 > chunkSize) {
+      const body = cur.join(' '); idx++;
+      chunks.push({ chunk_id: `${docId}#C${String(idx).padStart(2,'0')}`, doc_id: docId, text: body, est_tokens: estTokens(body) });
+      const carry = []; let cLen = 0;
+      for (let i = cur.length - 1; i >= 0; i--) {
+        if (cLen + cur[i].length + (carry.length ? 1 : 0) <= safeOv) {
+          carry.unshift(cur[i]); cLen += cur[i].length + (carry.length > 1 ? 1 : 0);
+        } else break;
+      }
+      cur = carry; curLen = cLen;
+    }
+    cur.push(sent); curLen += sent.length + (cur.length > 1 ? 1 : 0);
+  }
+  if (cur.length) {
+    const body = cur.join(' '); idx++;
+    chunks.push({ chunk_id: `${docId}#C${String(idx).padStart(2,'0')}`, doc_id: docId, text: body, est_tokens: estTokens(body) });
+  }
+  return chunks;
+}
+
+// --- Hybrid BM25 + TF-IDF Cosine + RRF Retriever ---
+let docs = {};
+let chunks = [];
+
+function rebuildIndex() {
+  chunks = [];
+  for (const [id, txt] of Object.entries(docs)) chunks.push(...chunkText(txt, id));
+  const keys = Object.keys(docs);
+  $('docsList').innerHTML = keys.map(k => `<span class="badge">${esc(k)}</span>`).join('');
+  $('indexStatus').textContent = curLang === 'ar'
+    ? `تمت فهرسة ${keys.length} مستند · ${chunks.length} مقطع`
+    : `Indexed ${keys.length} document(s) · ${chunks.length} chunk(s)`;
+}
+function hybridSearch(query, topK = 3) {
+  if (!chunks.length) return [];
+  const qToks = tokenize(query); if (!qToks.length) return [];
+  const tokList = chunks.map(c => tokenize(c.text));
+  const tfs = tokList.map(ts => { const m = new Map(); for (const t of ts) m.set(t, (m.get(t)||0)+1); return m; });
+  const df = new Map();
+  for (const tf of tfs) for (const t of tf.keys()) df.set(t, (df.get(t)||0)+1);
+  const N = Math.max(chunks.length, 1);
+  const avgLen = tokList.reduce((a,b) => a+b.length, 0) / N || 1;
+  const idfBm = t => Math.log(1 + (N - (df.get(t)||0) + 0.5) / ((df.get(t)||0) + 0.5));
+  const idfTf = t => Math.log((N + 1) / ((df.get(t)||0) + 1)) + 1;
+  const qTf = new Map(); for (const t of qToks) qTf.set(t, (qTf.get(t)||0)+1);
+  let qNorm = 0; for (const [t,c] of qTf) qNorm += (c * idfTf(t)) ** 2; qNorm = Math.sqrt(qNorm) || 1;
+
+  const bm = [], cs = [], hits = [];
+  for (let i = 0; i < chunks.length; i++) {
+    const tf = tfs[i]; const dl = tokList[i].length;
+    let dNorm = 0; for (const [t,c] of tf) dNorm += (c * idfTf(t)) ** 2; dNorm = Math.sqrt(dNorm) || 1;
+    let b = 0, dot = 0; const h = [];
+    for (const [t, qc] of qTf) {
+      const f = tf.get(t) || 0; if (!f) continue; h.push(t);
+      b += idfBm(t) * ((f * 2.5) / (f + 1.5 * (0.25 + 0.75 * (dl / avgLen))));
+      dot += (f * idfTf(t)) * (qc * idfTf(t));
+    }
+    bm.push(b); cs.push(dot / (dNorm * qNorm)); hits.push(h);
+  }
+  const bmOrder = [...chunks.keys()].sort((a,b) => bm[b] - bm[a]);
+  const csOrder = [...chunks.keys()].sort((a,b) => cs[b] - cs[a]);
+  const bmRank = new Map(bmOrder.map((v,i) => [v, i+1]));
+  const csRank = new Map(csOrder.map((v,i) => [v, i+1]));
+  return chunks.map((c,i) => ({
+    chunk: c, bm25: +bm[i].toFixed(4), cos: +cs[i].toFixed(4),
+    rrf: +((1/(60+bmRank.get(i))) + (1/(60+csRank.get(i)))).toFixed(5),
+    matched: hits[i]
+  })).filter(r => r.bm25 > 0 || r.cos > 0).sort((a,b) => b.rrf - a.rrf).slice(0, topK);
+}
+function computeGrounding(ans, ctxs) {
+  const a = new Set(tokenize(ans)); if (!a.size) return 0;
+  const c = new Set(); for (const x of ctxs) for (const t of tokenize(x)) c.add(t);
+  let hit = 0; for (const t of a) if (c.has(t)) hit++;
+  return hit / a.size;
+}
+function extractive(query, results) {
+  if (!results.length) return curLang === 'ar'
+    ? 'لم أجد معلومات موثقة في المستندات للإجابة عن هذا السؤال.'
+    : 'No grounded evidence was found in the indexed documents.';
+  const qSet = new Set(tokenize(query));
+  const scored = [];
+  for (const r of results) {
+    for (const s of r.chunk.text.split(/(?<=[.!?؟۔\n])\s+/).map(x => x.trim()).filter(Boolean)) {
+      const sSet = new Set(tokenize(s));
+      let ov = 0; for (const t of qSet) if (sSet.has(t)) ov++;
+      if (ov > 0 || r === results[0]) scored.push({ sc: ov*2 + r.bm25*0.25, s, cid: r.chunk.chunk_id });
+    }
+  }
+  scored.sort((a,b) => b.sc - a.sc);
+  const picked = [], seen = new Set();
+  for (const x of scored) {
+    if (seen.has(x.s)) continue; seen.add(x.s);
+    picked.push(`${x.s} [${x.cid}]`);
+    if (picked.length >= 2) break;
+  }
+  return picked.join(' ');
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function renderResult(ans, results) {
+  const g = results.length ? computeGrounding(ans, results.map(r => r.chunk.text)) : 0;
+  const ok = results.length && g >= 0.45;
+  $('answerBox').textContent = ans;
+  $('groundPill').textContent = `${ok ? 'GROUNDED' : 'CHECK'} · ${Math.round(g*100)}%`;
+  $('groundPill').className = 'pill' + (ok ? ' ok' : '');
+  $('citesBox').innerHTML = results.map(r =>
+    `<div class="cite"><div><span class="badge">${esc(r.chunk.chunk_id)}</span><span class="badge">RRF ${r.rrf}</span><span class="badge">BM25 ${r.bm25}</span><span class="badge">Cos ${r.cos}</span><span class="badge">~${r.chunk.est_tokens} tok</span></div><div style="margin-top:6px">${esc(r.chunk.text.slice(0,240))}${r.chunk.text.length>240?'…':''}</div></div>`
+  ).join('');
+}
+
+const SAMPLES = {
+  company_policy_ar: 'سياسة العمل والموارد البشرية في شركة أفق للتقنية: يحق لكل موظف بدوام كامل الحصول على 21 يوم إجازة سنوية مدفوعة الأجر. يمكن العمل عن بُعد يومين أسبوعياً بموافقة مدير المشروع المباشر. يتم صرف الرواتب في اليوم الثامن والعشرين من كل شهر ميلادي عبر التحويل البنكي.',
+  pmfeto_architecture_en: 'pmfetoai is a multi-tenant desktop PM Command Center built with Tauri v2, Next.js static export, FastAPI, and Supabase PostgreSQL. Tenant isolation is enforced using Row Level Security (RLS) and Security Definer RPC functions. Odoo, Jira, Notion, and Slack credentials are encrypted server-side using Fernet.'
+};
+
+const I18N = {
+  ar: { dir:'rtl', langBtn:'EN', title:'FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)', docHdr:'المستندات (عربي أو إنجليزي)', addBtn:'فهرسة المستند', uploadBtn:'رفع ملف .txt/.md', clearBtn:'مسح الكل', askHdr:'اسأل مستنداتك', askBtn:'بحث واسترجاع موثّق', aiBtn:'إجابة بـ Gemini 2.5', citeHdr:'المصادر والنتائج الهجينة', saveBtn:'حفظ', keyNote:'يُحفظ في المتصفح فقط', q:'كم يوم اجازة سنوية وهل ينفع الشغل عن بعد؟' },
+  en: { dir:'ltr', langBtn:'عربي', title:'FETO-RAG — Bilingual Hybrid RAG Engine', docHdr:'Documents (Arabic or English)', addBtn:'Index Document', uploadBtn:'Upload .txt/.md', clearBtn:'Clear All', askHdr:'Ask Your Documents', askBtn:'Retrieve Grounded Answer', aiBtn:'Answer with Gemini 2.5', citeHdr:'Citations & Hybrid Scores', saveBtn:'Save', keyNote:'Stored in localStorage only', q:'How does pmfetoai enforce tenant isolation?' }
+};
+let curLang = 'ar';
+function applyLang(l) {
+  curLang = l; const t = I18N[l];
+  document.documentElement.lang = l; document.documentElement.dir = t.dir;
+  $('langBtn').textContent = t.langBtn; $('titleTxt').textContent = t.title;
+  $('docHdr').textContent = t.docHdr; $('addBtn').textContent = t.addBtn;
+  $('uploadBtn').textContent = t.uploadBtn; $('clearDocsBtn').textContent = t.clearBtn;
+  $('askHdr').textContent = t.askHdr; $('askBtn').textContent = t.askBtn;
+  $('askAiBtn').textContent = t.aiBtn; $('citeHdr').textContent = t.citeHdr;
+  $('saveKeyBtn').textContent = t.saveBtn; $('keyNote').textContent = t.keyNote;
+  $('queryInput').value = t.q;
+  rebuildIndex();
+}
+
+$('langBtn').onclick = () => { applyLang(curLang === 'ar' ? 'en' : 'ar'); $('askBtn').click(); };
+$('themeBtn').onclick = () => { const d = document.documentElement.classList.toggle('dark'); $('themeBtn').textContent = d ? 'Light' : 'Dark'; };
+$('saveKeyBtn').onclick = () => {
+  const v = $('apiKey').value.trim();
+  if (v) localStorage.setItem('feto_rag_gemini_key', v); else localStorage.removeItem('feto_rag_gemini_key');
+  $('keyNote').textContent = v ? 'Saved ✓' : 'Cleared';
+};
+$('sampleArBtn').onclick = () => { $('docId').value = 'company_policy_ar'; $('docText').value = SAMPLES.company_policy_ar; $('queryInput').value = I18N.ar.q; };
+$('sampleEnBtn').onclick = () => { $('docId').value = 'pmfeto_architecture_en'; $('docText').value = SAMPLES.pmfeto_architecture_en; $('queryInput').value = I18N.en.q; };
+$('addBtn').onclick = () => {
+  const id = $('docId').value.trim() || `doc_${Object.keys(docs).length+1}`;
+  const txt = $('docText').value.trim(); if (!txt) return;
+  docs[id] = txt; rebuildIndex();
+};
+$('uploadBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const txt = await f.text();
+  $('docId').value = f.name.replace(/\.[^.]+$/, '');
+  $('docText').value = txt;
+  docs[$('docId').value] = txt;
+  rebuildIndex();
+};
+$('clearDocsBtn').onclick = () => { docs = {}; rebuildIndex(); $('citesBox').innerHTML = ''; $('answerBox').textContent = '—'; };
+$('askBtn').onclick = () => {
+  const q = $('queryInput').value.trim();
+  const res = hybridSearch(q, 3);
+  renderResult(extractive(q, res), res);
+};
+$('askAiBtn').onclick = async () => {
+  const key = $('apiKey').value.trim();
+  if (!key) { $('askBtn').click(); return; }
+  const q = $('queryInput').value.trim();
+  const res = hybridSearch(q, 3);
+  const ctx = res.map(r => `[${r.chunk.chunk_id}]\n${r.chunk.text}`).join('\n\n');
+  const instr = curLang === 'ar' ? 'أجب بالعربية فقط وبالاعتماد الحصري على السياق مع ذكر رقم المصدر.' : 'Answer in English strictly from the context and cite chunk IDs.';
+  $('answerBox').textContent = curLang === 'ar' ? 'جاري التوليد...' : 'Generating...';
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: `${instr}\n\nContext:\n${ctx}\n\nQuestion: ${q}` }] }] })
+    });
+    const d = await r.json();
+    const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || extractive(q, res);
+    renderResult(txt, res);
+  } catch { renderResult(extractive(q, res), res); }
+};
+
+// Boot with both Arabic & English demo docs ready immediately
+docs = { ...SAMPLES };
+$('apiKey').value = localStorage.getItem('feto_rag_gemini_key') || '';
+$('docText').value = SAMPLES.company_policy_ar;
+rebuildIndex();
+$('askBtn').click();
+</script>
+</body></html>
