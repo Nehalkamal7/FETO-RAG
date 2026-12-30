@@ -3,103 +3,215 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)</title>
+<title>FETO-RAG | اسأل ملفاتك</title>
 <style>
-:root{--bg:#f7f7f8;--card:#fff;--fg:#111113;--mut:#52525b;--bd:#e4e4e7;--acc:#111113;--acc-fg:#fff;--ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#bbf7d0;}
-html.dark{--bg:#0d0d0f;--card:#141417;--fg:#fafafa;--mut:#a1a1aa;--bd:#27272a;--acc:#fafafa;--acc-fg:#111113;--ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;}
-*{box-sizing:border-box}
-body{font-family:-apple-system,Segoe UI,Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:20px;}
-.wrap{max-width:1080px;margin:0 auto;}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;}
-.logo i{background:var(--acc-fg);border-radius:2px;display:block;}
-.pill{font-size:11.5px;color:var(--mut);border:1px solid var(--bd);background:var(--card);padding:4px 10px;border-radius:99px;font-family:Consolas,monospace;}
-.pill.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-bd);}
-.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;}
-@media(max-width:860px){.grid{grid-template-columns:1fr;}}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;}
-h2{font-size:12.5px;letter-spacing:.03em;color:var(--mut);margin:0 0 10px;text-transform:uppercase;}
-textarea,input{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;}
-textarea{min-height:190px;resize:vertical;line-height:1.7;}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
-button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;}
-button.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);}
-.ans{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px;line-height:1.75;font-size:14px;margin-top:12px;min-height:70px;unicode-bidi:plaintext;}
-.cite{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12.5px;line-height:1.65;}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd);margin-inline-end:6px;font-family:Consolas,monospace;}
-.meta{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5;}
-.docs-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.config{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
-.config input{flex:1;min-width:200px;font-family:Consolas,monospace;font-size:12px;}
-.footer{text-align:center;color:var(--mut);font-size:12px;margin-top:18px;}
-.footer a{color:var(--fg);font-weight:600;text-decoration:none;}
+:root{
+  --bg:#f6f6f7;--card:#ffffff;--fg:#141416;--mut:#5b5b63;--bd:#e5e5e8;
+  --soft:#f1f1f3;--acc:#141416;--acc-fg:#ffffff;
+  --ok:#166534;--ok-bg:#f0fdf4;--ok-bd:#bbf7d0;
+  --warn:#92400e;--warn-bg:#fffbeb;--warn-bd:#fde68a;
+  --mark:#fef08a;--mark-fg:#141416;
+}
+html.dark{
+  --bg:#0e0e11;--card:#16161a;--fg:#f4f4f5;--mut:#a1a1aa;--bd:#27272d;
+  --soft:#1e1e24;--acc:#f4f4f5;--acc-fg:#111114;
+  --ok:#86efac;--ok-bg:#052e16;--ok-bd:#166534;
+  --warn:#fcd34d;--warn-bg:#422006;--warn-bd:#854d0e;
+  --mark:#854d0e;--mark-fg:#fefce8;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI","Cairo","Tahoma",sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:7px;flex-shrink:0}
+.logo i{background:var(--acc-fg);border-radius:2px;display:block}
+.brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font-family:inherit;font-size:13.5px;color:var(--fg)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:7px 12px;font-weight:600;transition:background .12s,border-color .12s;white-space:nowrap}
+button:hover{background:var(--soft)}
+button.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button.primary:hover{opacity:.9}
+button.ghost{border-color:transparent;background:transparent;color:var(--mut);padding:4px 8px;font-size:12.5px}
+button.ghost:hover{background:var(--soft);color:var(--fg)}
+input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:9px;padding:9px 11px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--mut)}
+textarea{min-height:110px;resize:vertical;line-height:1.65}
+
+.layout{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px}
+.card-title{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.muted{color:var(--mut);font-size:12px}
+
+.drop{border:1.5px dashed var(--bd);border-radius:11px;padding:14px;text-align:center;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:10px}
+.drop.over,.drop:hover{border-color:var(--fg);background:var(--soft)}
+.drop strong{display:block;font-size:13px;margin-bottom:2px}
+
+.doc-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);margin-top:6px;cursor:pointer}
+.doc-item.active{border-color:var(--fg);background:var(--soft)}
+.doc-meta{font-size:11.5px;color:var(--mut)}
+.doc-name{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}
+
+.chat-box{min-height:280px;max-height:470px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+.empty-state{padding:36px 16px;text-align:center;color:var(--mut);border:1px dashed var(--bd);border-radius:12px;background:var(--bg)}
+.msg{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.msg.user{background:var(--card);border-color:var(--bd)}
+.msg-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;color:var(--mut)}
+.msg-body{font-size:14px;line-height:1.75;white-space:pre-wrap;unicode-bidi:plaintext}
+.status{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--ok-bd);background:var(--ok-bg);color:var(--ok);font-weight:600}
+.status.warn{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
+
+.sources{margin-top:10px;border-top:1px solid var(--bd);padding-top:8px;display:flex;flex-direction:column;gap:7px}
+.src{border:1px solid var(--bd);border-radius:9px;padding:8px 10px;background:var(--card);font-size:12.5px;line-height:1.65;unicode-bidi:plaintext}
+.src-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-bottom:4px}
+.src-tag{font-weight:700;color:var(--fg)}
+mark{background:var(--mark);color:var(--mark-fg);padding:0 3px;border-radius:4px}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer;font-weight:500}
+.chip:hover{background:var(--soft)}
+
+.ask-bar{display:flex;gap:8px;margin-top:12px}
+.ask-bar input{flex:1}
+@media(max-width:520px){.ask-bar{flex-direction:column}}
+
+details{margin-top:12px;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--mut);user-select:none}
+.adv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:520px){.adv-grid{grid-template-columns:1fr}}
+.key-row{display:flex;gap:7px;margin-top:6px}
+.key-row input{flex:1;font-family:Consolas,monospace;font-size:12px;direction:ltr;text-align:left}
+.score-mono{font-family:Consolas,monospace;font-size:11px;direction:ltr;unicode-bidi:embed}
+
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
+footer a{color:var(--fg);text-decoration:none;font-weight:600}
 </style>
 </head>
-<body><div class="wrap">
-<header>
-  <div class="brand">
-    <div class="logo"><i></i><i></i><i></i><i></i></div>
-    <span id="titleTxt">FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)</span>
-  </div>
-  <div class="row" style="margin-top:0;">
-    <span class="pill">BM25 + TF-IDF RRF · Zero Setup</span>
-    <button id="langBtn" type="button">EN</button>
-    <button id="themeBtn" type="button">Dark</button>
-  </div>
-</header>
-
-<div class="card config">
-  <span class="pill" id="keyLbl">Optional Gemini Key</span>
-  <input id="apiKey" type="password" placeholder="AIzaSy... (اتركه فارغاً للتشغيل المجاني 100% داخل المتصفح)" />
-  <button id="saveKeyBtn" type="button">حفظ</button>
-  <span class="meta" id="keyNote" style="margin:0;">يُحفظ في المتصفح فقط</span>
-</div>
-
-<div class="grid">
-  <div class="card">
-    <h2 id="docHdr">المستندات (عربي أو إنجليزي)</h2>
-    <input id="docId" value="policy_ar" placeholder="Document ID" />
-    <div style="height:8px"></div>
-    <textarea id="docText" placeholder="الصق أي مستند عربي أو إنجليزي أو ارفع ملف .txt / .md"></textarea>
-    <div class="row">
-      <button id="addBtn" class="primary" type="button">فهرسة المستند</button>
-      <button id="uploadBtn" type="button">رفع ملف .txt/.md</button>
-      <input id="fileInput" type="file" accept=".txt,.md" style="display:none" />
-      <button id="sampleArBtn" type="button">عينة عربي</button>
-      <button id="sampleEnBtn" type="button">English Sample</button>
-      <button id="clearDocsBtn" type="button">مسح الكل</button>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1 id="tBrand">FETO-RAG</h1>
+        <small id="tSub">ارفع ملفاتك واسألها بالعربي أو الإنجليزي</small>
+      </div>
     </div>
-    <div class="docs-list" id="docsList"></div>
-    <div class="meta" id="indexStatus"></div>
-  </div>
-
-  <div class="card">
-    <h2 id="askHdr">اسأل مستنداتك</h2>
-    <input id="queryInput" value="كم يوم اجازة سنوية وهل ينفع الشغل عن بعد؟" />
-    <div class="row">
-      <button id="askBtn" class="primary" type="button">بحث واسترجاع موثّق</button>
-      <button id="askAiBtn" type="button">إجابة بـ Gemini 2.5</button>
-      <span class="pill" id="groundPill">—</span>
+    <div class="actions">
+      <button id="exportBtn" type="button">حفظ المحادثة</button>
+      <button id="langBtn" type="button">EN</button>
+      <button id="themeBtn" type="button">داكن</button>
     </div>
-    <div class="ans" id="answerBox">اضغط «بحث واسترجاع موثّق» لعرض الإجابة مع المصادر.</div>
-    <h2 style="margin-top:16px" id="citeHdr">المصادر والنتائج الهجينة</h2>
-    <div id="citesBox"></div>
-  </div>
-</div>
+  </header>
 
-<div class="footer">
-  FETO Ecosystem — Fast · Engineered · Turnkey · Orchestrated ·
-  <a href="https://github.com/Nehalkamal7/FETO-RAG" target="_blank" rel="noopener">GitHub (Python + Tests)</a> ·
-  <a href="https://github.com/Nehalkamal7/FETO-Guard" target="_blank" rel="noopener">FETO-Guard</a>
-</div>
+  <div class="layout">
+    <!-- Sidebar: Files -->
+    <aside class="card">
+      <div class="card-title">
+        <span id="tFilesHdr">ملفاتك</span>
+        <span class="muted" id="docsSummary"></span>
+      </div>
+
+      <div class="drop" id="dropZone">
+        <strong id="tDropTitle">اسحب ملفاتك هنا أو اضغط للاختيار</strong>
+        <span class="muted" id="tDropSub">.txt · .md · .csv · .json · .pdf</span>
+        <input id="fileInput" type="file" multiple accept=".txt,.md,.csv,.json,.pdf" style="display:none" />
+      </div>
+
+      <div id="docsList"></div>
+
+      <div class="mt12">
+        <div class="card-title" style="margin-bottom:6px">
+          <span id="tAddHdr">أو الصق نص مباشر</span>
+          <div class="row">
+            <button id="sampleArBtn" class="ghost" type="button">مثال عربي</button>
+            <button id="sampleEnBtn" class="ghost" type="button">EN sample</button>
+          </div>
+        </div>
+        <input id="docTitle" type="text" placeholder="اسم الملف (مثلاً: لائحة الشغل)" />
+        <textarea id="docBody" class="mt8" placeholder="اكتب أو الصق أي كلام: سياسة شركة، تفاصيل خدمة، ملاحظات عميل..."></textarea>
+        <div class="row mt8 between">
+          <button id="addDocBtn" class="primary" type="button">أضف للقائمة</button>
+          <button id="clearDocsBtn" class="ghost" type="button">مسح الملفات</button>
+        </div>
+      </div>
+
+      <details id="advBox">
+        <summary id="tAdvHdr">إعدادات إضافية (اختياري)</summary>
+        <div class="mt10">
+          <label class="muted" for="apiKey" id="tKeyLbl">مفتاح Gemini (لو حابب إجابات مصاغة بحرية أكتر)</label>
+          <div class="key-row">
+            <input id="apiKey" type="password" placeholder="AIza..." />
+            <button id="saveKeyBtn" type="button">حفظ</button>
+          </div>
+          <div class="muted mt8" id="keyStatus">بدون مفتاح الأداة شغالة عادي ومجانية بالكامل جوه جهازك.</div>
+        </div>
+        <div class="adv-grid">
+          <div>
+            <label class="muted" for="topKSel" id="tTopK">عدد الفقرات المرجعية</label>
+            <select id="topKSel" class="mt8">
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted" for="chunkSel" id="tChunk">حجم الفقرة</label>
+            <select id="chunkSel" class="mt8">
+              <option value="260">صغير (260)</option>
+              <option value="420" selected>متوسط (420)</option>
+              <option value="650">كبير (650)</option>
+            </select>
+          </div>
+        </div>
+        <label class="row mt10" style="font-size:12.5px;cursor:pointer">
+          <input id="showScores" type="checkbox" style="width:auto" />
+          <span id="tShowScores">إظهار أرقام المطابقة التقنية (BM25 / RRF)</span>
+        </label>
+      </details>
+    </aside>
+
+    <!-- Main: Chat Q&A -->
+    <main class="card">
+      <div class="card-title">
+        <span id="tAskHdr">المحادثة</span>
+        <button id="clearChatBtn" class="ghost" type="button">مسح المحادثة</button>
+      </div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="chips" id="suggestions"></div>
+
+      <form class="ask-bar" id="askForm">
+        <input id="queryInput" type="text" placeholder="اكتب سؤالك هنا..." autocomplete="off" />
+        <button id="askBtn" class="primary" type="submit">اسأل</button>
+      </form>
+    </main>
+  </div>
+
+  <footer>
+    FETO · <a href="https://github.com/Nehalkamal7/FETO-RAG" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://huggingface.co/spaces/nehalkamal7/feto-guard" target="_blank" rel="noopener">FETO-Guard</a>
+  </footer>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
+const STORAGE_DOCS = 'feto_rag_v2_docs';
+const STORAGE_CHAT = 'feto_rag_v2_chat';
+const STORAGE_KEY  = 'feto_rag_gemini_key';
 
-// --- Bilingual Arabic / English Normalizer (matches Python normalizer.py) ---
-const AR_STOP = new Set(["في","من","على","الي","الى","عن","مع","هذا","هذه","ذلك","تلك","التي","الذي","الذين","ما","ماذا","كيف","متي","متى","اين","أين","هل","او","و","ثم","بل","لكن","ان","أن","إن","كان","كانت","يكون","تكون","هي","هو","هم","نحن","انا","انت","كل","بعض","غير","بين","بعد","قبل","حتي","حتى","عند","لا","لم","لن","قد","يا","لي","لك","له","لها","لهم","فيها","فيه","منها","منه","عليه","عليها"]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+const AR_STOP = new Set(["في","من","على","الي","الى","عن","مع","هذا","هذه","ذلك","تلك","التي","الذي","الذين","ما","ماذا","كيف","متي","متى","اين","أين","هل","او","و","ثم","بل","لكن","ان","أن","إن","كان","كانت","يكون","تكون","هي","هو","هم","نحن","انا","انت","كل","بعض","غير","بين","بعد","قبل","حتي","حتى","عند","لا","لم","لن","قد","يا","لي","لك","له","لها","لهم","فيها","فيه","منها","منه","عليه","عليها","ايه","كام","كم"]);
 const EN_STOP = new Set(["a","an","and","are","as","at","be","by","for","from","how","in","is","it","of","on","or","that","the","this","to","was","were","what","when","where","which","who","why","will","with","can","do","does","did","have","has","had","not","no"]);
 
 function normAr(s) {
@@ -110,7 +222,7 @@ function normAr(s) {
     .replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 }
-function lightStemAr(t) {
+function lightStem(t) {
   if (!t || t[0] < '\u0600' || t[0] > '\u06FF') return t;
   for (const p of ['وال','بال','كال','فال','لل','ال']) {
     if (t.startsWith(p) && t.length - p.length >= 3) { t = t.slice(p.length); break; }
@@ -126,24 +238,22 @@ function tokenize(text) {
   for (const tok of m) {
     if (tok.length <= 1 && !/^\d+$/.test(tok)) continue;
     if (AR_STOP.has(tok) || EN_STOP.has(tok)) continue;
-    out.push(lightStemAr(tok));
+    out.push(lightStem(tok));
   }
   return out;
 }
-function estTokens(text) {
-  const ar = (text.match(/[\u0600-\u06FF]/g) || []).length;
-  return text.trim() ? Math.max(1, Math.ceil(ar / 2.6 + (text.length - ar) / 4)) : 0;
-}
-function chunkText(text, docId, chunkSize = 380, overlap = 80) {
+function wordCount(s) { return (s.trim().match(/\S+/g) || []).length; }
+
+function chunkText(text, docId, size = 420, overlap = 80) {
   const cleaned = text.trim();
   if (!cleaned) return [];
-  const safeOv = Math.max(0, Math.min(overlap, chunkSize - 1));
+  const safeOv = Math.max(0, Math.min(overlap, size - 1));
   const sents = cleaned.split(/(?<=[.!?؟۔\n])\s+/).map(s => s.trim()).filter(Boolean);
   const chunks = []; let cur = []; let curLen = 0; let idx = 0;
   for (const sent of sents) {
-    if (cur.length && curLen + sent.length + 1 > chunkSize) {
+    if (cur.length && curLen + sent.length + 1 > size) {
       const body = cur.join(' '); idx++;
-      chunks.push({ chunk_id: `${docId}#C${String(idx).padStart(2,'0')}`, doc_id: docId, text: body, est_tokens: estTokens(body) });
+      chunks.push({ id: `${docId} · ${idx}`, docId, text: body });
       const carry = []; let cLen = 0;
       for (let i = cur.length - 1; i >= 0; i--) {
         if (cLen + cur[i].length + (carry.length ? 1 : 0) <= safeOv) {
@@ -155,33 +265,141 @@ function chunkText(text, docId, chunkSize = 380, overlap = 80) {
     cur.push(sent); curLen += sent.length + (cur.length > 1 ? 1 : 0);
   }
   if (cur.length) {
-    const body = cur.join(' '); idx++;
-    chunks.push({ chunk_id: `${docId}#C${String(idx).padStart(2,'0')}`, doc_id: docId, text: body, est_tokens: estTokens(body) });
+    idx++;
+    chunks.push({ id: `${docId} · ${idx}`, docId, text: cur.join(' ') });
   }
   return chunks;
 }
 
-// --- Hybrid BM25 + TF-IDF Cosine + RRF Retriever ---
-let docs = {};
+const DEFAULT_DOCS = [
+  {
+    id: 'سياسة الشغل والإجازات',
+    text: `مواعيد العمل الرسمية من الأحد للخميس من الساعة 9 الصبح لحد 5 العصر، وفيه مرونة ساعة في ميعاد الحضور.
+كل موظف ليه 21 يوم إجازة سنوية مدفوعة بتتجدد أول كل سنة، غير الإجازات الرسمية.
+الشغل من البيت متاح يومين في الأسبوع بالاتفاق مع التيم ليد قبلها بيوم.
+المرتبات بتنزل يوم 28 في الشهر بتحويل بنكي، ولو وافق عطلة بتنزل الخميس اللي قبله.
+بدل المواصلات والإنترنت بيتحسب ضمن المصاريف الشهرية لو قدمت الفواتير قبل يوم 20.`
+  },
+  {
+    id: 'أسعار وباقات الشحن',
+    text: `الشحن جوه القاهرة والجيزة خلال 24 ساعة وسعره 45 جنيه للطلبات الأقل من 500 جنيه، ومجاني فوق 500 جنيه.
+المحافظات التانية التوصيل بياخد من يومين لـ 3 أيام عمل بسعر 65 جنيه.
+لو الطلب وصل فيه مشكلة أو مقاس غلط، العميل يقدر يبدله أو يرجعه مجاناً خلال 14 يوم من تاريخ الاستلام بشرط الفاتورة تكون موجودة.
+الدفع متاح عند الاستلام أو بفيزا/ميزة أو فودافون كاش.`
+  },
+  {
+    id: 'Project Architecture (EN)',
+    text: `The backend runs on FastAPI with PostgreSQL and Row Level Security (RLS) so each client only sees their own workspace data.
+API keys and connector tokens are encrypted at rest using Fernet before saving to the database.
+Automated Windows installers (.exe and .msi) are built on GitHub Actions whenever a new release tag is pushed.`
+  }
+];
+
+const I18N = {
+  ar: {
+    dir:'rtl', langBtn:'EN', themeL:'داكن', themeD:'فاتح',
+    sub:'ارفع ملفاتك واسألها بالعربي أو الإنجليزي',
+    exportBtn:'حفظ المحادثة', filesHdr:'ملفاتك',
+    dropTitle:'اسحب ملفاتك هنا أو اضغط للاختيار', dropSub:'.txt · .md · .csv · .json · .pdf',
+    addHdr:'أو الصق نص مباشر', titlePh:'اسم الملف (مثلاً: لائحة الشغل)',
+    bodyPh:'اكتب أو الصق أي كلام: سياسة شركة، تفاصيل خدمة، ملاحظات عميل...',
+    addDocBtn:'أضف للقائمة', clearDocs:'مسح الكل',
+    advHdr:'إعدادات إضافية (اختياري)',
+    keyLbl:'مفتاح Gemini (لو حابب إجابات مصاغة بحرية أكتر)',
+    saveBtn:'حفظ', keyEmpty:'بدون مفتاح الأداة شغالة عادي ومجانية بالكامل جوه جهازك.',
+    keySaved:'المفتاح اتحفظ في متصفحك بس ومش بيتبعت لأي سيرفر تاني.',
+    topK:'عدد الفقرات المرجعية', chunk:'حجم الفقرة',
+    showScores:'إظهار أرقام المطابقة التقنية (BM25 / RRF)',
+    askHdr:'المحادثة', clearChat:'مسح', askPh:'اكتب سؤالك هنا...', askBtn:'اسأل',
+    empty:'ارفع أي ملف أو اختار سؤال من اللي تحت وجرّب بنفسك.',
+    found:'لقيتلك الإجابة في ملفاتك', notFound:'ملقتش حاجة مؤكدة في الملفات دي',
+    srcHdr:'منين جت الإجابة؟', copy:'نسخ', copied:'اتنسخ ✓',
+    noFiles:'مفيش ملفات مضافة لسه — ضيف ملف الأول.',
+    docsCount:(n,c)=>`${n} ملف · ${c} فقرة`,
+    sugs:['المرتبات بتنزل إمتى؟','كام سعر الشحن للمحافظات؟','ينفع أرجّع طلب بعد أسبوع؟','How are API keys stored?']
+  },
+  en: {
+    dir:'ltr', langBtn:'عربي', themeL:'Dark', themeD:'Light',
+    sub:'Upload your files and ask in Arabic or English',
+    exportBtn:'Export chat', filesHdr:'Your files',
+    dropTitle:'Drop files here or click to browse', dropSub:'.txt · .md · .csv · .json · .pdf',
+    addHdr:'Or paste text directly', titlePh:'File name (e.g. Refund Policy)',
+    bodyPh:'Paste notes, company policies, FAQs, or client briefs...',
+    addDocBtn:'Add file', clearDocs:'Clear all',
+    advHdr:'More options',
+    keyLbl:'Gemini API key (optional, for rewritten answers)',
+    saveBtn:'Save', keyEmpty:'Works completely offline in your browser with no key needed.',
+    keySaved:'Key is stored only in your browser localStorage.',
+    topK:'Reference snippets', chunk:'Chunk size',
+    showScores:'Show technical scores (BM25 / RRF)',
+    askHdr:'Q&A', clearChat:'Clear', askPh:'Ask anything about your files...', askBtn:'Ask',
+    empty:'Upload a file or click one of the questions below to try it out.',
+    found:'Found in your files', notFound:'Nothing clear found in these files',
+    srcHdr:'Where this came from', copy:'Copy', copied:'Copied ✓',
+    noFiles:'Add at least one file first.',
+    docsCount:(n,c)=>`${n} file(s) · ${c} chunk(s)`,
+    sugs:['How are API keys stored?','When are salaries paid?','What is the return window?','كام يوم إجازة سنوية؟']
+  }
+};
+
+let lang = 'ar';
+let docs = [];
+let chat = [];
 let chunks = [];
 
-function rebuildIndex() {
-  chunks = [];
-  for (const [id, txt] of Object.entries(docs)) chunks.push(...chunkText(txt, id));
-  const keys = Object.keys(docs);
-  $('docsList').innerHTML = keys.map(k => `<span class="badge">${esc(k)}</span>`).join('');
-  $('indexStatus').textContent = curLang === 'ar'
-    ? `تمت فهرسة ${keys.length} مستند · ${chunks.length} مقطع`
-    : `Indexed ${keys.length} document(s) · ${chunks.length} chunk(s)`;
+function loadState() {
+  try { docs = JSON.parse(localStorage.getItem(STORAGE_DOCS) || 'null') || DEFAULT_DOCS.slice(); }
+  catch { docs = DEFAULT_DOCS.slice(); }
+  try { chat = JSON.parse(localStorage.getItem(STORAGE_CHAT) || '[]'); }
+  catch { chat = []; }
+  $('apiKey').value = localStorage.getItem(STORAGE_KEY) || '';
+  if (localStorage.getItem('feto_rag_theme') === 'dark') {
+    document.documentElement.classList.add('dark');
+  }
 }
-function hybridSearch(query, topK = 3) {
+function saveDocs() { localStorage.setItem(STORAGE_DOCS, JSON.stringify(docs)); }
+function saveChat() { localStorage.setItem(STORAGE_CHAT, JSON.stringify(chat)); }
+
+function rebuild() {
+  const size = Number($('chunkSel').value) || 420;
+  chunks = [];
+  for (const d of docs) chunks.push(...chunkText(d.text, d.id, size, Math.round(size * 0.2)));
+  $('docsSummary').textContent = I18N[lang].docsCount(docs.length, chunks.length);
+  $('docsList').innerHTML = docs.map((d, i) => `
+    <div class="doc-item" data-idx="${i}">
+      <div style="flex:1">
+        <div class="doc-name">${esc(d.id)}</div>
+        <div class="doc-meta">${wordCount(d.text)} ${lang==='ar'?'كلمة':'words'}</div>
+      </div>
+      <button class="ghost" type="button" data-del="${i}" title="حذف">✕</button>
+    </div>
+  `).join('');
+  $('docsList').querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      docs.splice(Number(btn.dataset.del), 1);
+      saveDocs(); rebuild();
+    };
+  });
+  $('docsList').querySelectorAll('.doc-item').forEach(el => {
+    el.onclick = () => {
+      const d = docs[Number(el.dataset.idx)];
+      if (!d) return;
+      $('docTitle').value = d.id;
+      $('docBody').value = d.text;
+    };
+  });
+}
+
+function search(query, topK) {
   if (!chunks.length) return [];
-  const qToks = tokenize(query); if (!qToks.length) return [];
+  const qToks = tokenize(query);
+  if (!qToks.length) return [];
   const tokList = chunks.map(c => tokenize(c.text));
   const tfs = tokList.map(ts => { const m = new Map(); for (const t of ts) m.set(t, (m.get(t)||0)+1); return m; });
   const df = new Map();
   for (const tf of tfs) for (const t of tf.keys()) df.set(t, (df.get(t)||0)+1);
-  const N = Math.max(chunks.length, 1);
+  const N = chunks.length;
   const avgLen = tokList.reduce((a,b) => a+b.length, 0) / N || 1;
   const idfBm = t => Math.log(1 + (N - (df.get(t)||0) + 0.5) / ((df.get(t)||0) + 0.5));
   const idfTf = t => Math.log((N + 1) / ((df.get(t)||0) + 1)) + 1;
@@ -189,7 +407,7 @@ function hybridSearch(query, topK = 3) {
   let qNorm = 0; for (const [t,c] of qTf) qNorm += (c * idfTf(t)) ** 2; qNorm = Math.sqrt(qNorm) || 1;
 
   const bm = [], cs = [], hits = [];
-  for (let i = 0; i < chunks.length; i++) {
+  for (let i = 0; i < N; i++) {
     const tf = tfs[i]; const dl = tokList[i].length;
     let dNorm = 0; for (const [t,c] of tf) dNorm += (c * idfTf(t)) ** 2; dNorm = Math.sqrt(dNorm) || 1;
     let b = 0, dot = 0; const h = [];
@@ -205,128 +423,253 @@ function hybridSearch(query, topK = 3) {
   const bmRank = new Map(bmOrder.map((v,i) => [v, i+1]));
   const csRank = new Map(csOrder.map((v,i) => [v, i+1]));
   return chunks.map((c,i) => ({
-    chunk: c, bm25: +bm[i].toFixed(4), cos: +cs[i].toFixed(4),
-    rrf: +((1/(60+bmRank.get(i))) + (1/(60+csRank.get(i)))).toFixed(5),
+    chunk: c, bm25: +bm[i].toFixed(3), cos: +cs[i].toFixed(3),
+    rrf: +((1/(60+bmRank.get(i))) + (1/(60+csRank.get(i)))).toFixed(4),
     matched: hits[i]
   })).filter(r => r.bm25 > 0 || r.cos > 0).sort((a,b) => b.rrf - a.rrf).slice(0, topK);
 }
-function computeGrounding(ans, ctxs) {
-  const a = new Set(tokenize(ans)); if (!a.size) return 0;
-  const c = new Set(); for (const x of ctxs) for (const t of tokenize(x)) c.add(t);
-  let hit = 0; for (const t of a) if (c.has(t)) hit++;
-  return hit / a.size;
-}
-function extractive(query, results) {
-  if (!results.length) return curLang === 'ar'
-    ? 'لم أجد معلومات موثقة في المستندات للإجابة عن هذا السؤال.'
-    : 'No grounded evidence was found in the indexed documents.';
+
+function highlight(text, query) {
   const qSet = new Set(tokenize(query));
-  const scored = [];
+  if (!qSet.size) return esc(text);
+  return esc(text).replace(/[\u0600-\u06FFa-zA-Z0-9]+/g, (word) => {
+    const t = tokenize(word)[0];
+    return (t && qSet.has(t)) ? `<mark>${word}</mark>` : word;
+  });
+}
+
+function composeLocal(query, results) {
+  if (!results.length) {
+    return lang === 'ar'
+      ? 'ملقتش كلام مباشر يجاوب على السؤال ده في الملفات اللي مضافة دلوقتي. جرّب تكتب كلمات مختلفة أو تضيف الملف الصح.'
+      : "I couldn't find anything directly answering that in your current files. Try different wording or add another file.";
+  }
+  const qToks = tokenize(query);
+  const allSents = [];
   for (const r of results) {
     for (const s of r.chunk.text.split(/(?<=[.!?؟۔\n])\s+/).map(x => x.trim()).filter(Boolean)) {
-      const sSet = new Set(tokenize(s));
-      let ov = 0; for (const t of qSet) if (sSet.has(t)) ov++;
-      if (ov > 0 || r === results[0]) scored.push({ sc: ov*2 + r.bm25*0.25, s, cid: r.chunk.chunk_id });
+      allSents.push({ s, r, toks: new Set(tokenize(s)) });
     }
   }
-  scored.sort((a,b) => b.sc - a.sc);
-  const picked = [], seen = new Set();
-  for (const x of scored) {
-    if (seen.has(x.s)) continue; seen.add(x.s);
-    picked.push(`${x.s} [${x.cid}]`);
-    if (picked.length >= 2) break;
+  // Inverse sentence frequency so specific words like "المحافظات" outweigh generic "الشحن"
+  const sf = new Map();
+  for (const it of allSents) for (const t of it.toks) sf.set(t, (sf.get(t) || 0) + 1);
+  const picks = allSents.map(it => {
+    let sc = 0, hits = 0;
+    for (const t of qToks) {
+      if (it.toks.has(t)) {
+        hits++;
+        sc += Math.log(1 + (allSents.length + 1) / ((sf.get(t) || 0) + 0.5));
+      }
+    }
+    return { s: it.s, sc: hits ? sc + it.r.cos * 0.4 : 0, hits };
+  }).filter(x => x.hits > 0).sort((a,b) => b.sc - a.sc);
+  const seen = new Set(), out = [];
+  for (const p of picks) {
+    if (seen.has(p.s)) continue; seen.add(p.s);
+    out.push(p.s);
+    if (out.length >= 2) break;
   }
-  return picked.join(' ');
-}
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-
-function renderResult(ans, results) {
-  const g = results.length ? computeGrounding(ans, results.map(r => r.chunk.text)) : 0;
-  const ok = results.length && g >= 0.45;
-  $('answerBox').textContent = ans;
-  $('groundPill').textContent = `${ok ? 'GROUNDED' : 'CHECK'} · ${Math.round(g*100)}%`;
-  $('groundPill').className = 'pill' + (ok ? ' ok' : '');
-  $('citesBox').innerHTML = results.map(r =>
-    `<div class="cite"><div><span class="badge">${esc(r.chunk.chunk_id)}</span><span class="badge">RRF ${r.rrf}</span><span class="badge">BM25 ${r.bm25}</span><span class="badge">Cos ${r.cos}</span><span class="badge">~${r.chunk.est_tokens} tok</span></div><div style="margin-top:6px">${esc(r.chunk.text.slice(0,240))}${r.chunk.text.length>240?'…':''}</div></div>`
-  ).join('');
+  return out.length ? out.join('\n') : results[0].chunk.text;
 }
 
-const SAMPLES = {
-  company_policy_ar: 'سياسة العمل والموارد البشرية في شركة أفق للتقنية: يحق لكل موظف بدوام كامل الحصول على 21 يوم إجازة سنوية مدفوعة الأجر. يمكن العمل عن بُعد يومين أسبوعياً بموافقة مدير المشروع المباشر. يتم صرف الرواتب في اليوم الثامن والعشرين من كل شهر ميلادي عبر التحويل البنكي.',
-  pmfeto_architecture_en: 'pmfetoai is a multi-tenant desktop PM Command Center built with Tauri v2, Next.js static export, FastAPI, and Supabase PostgreSQL. Tenant isolation is enforced using Row Level Security (RLS) and Security Definer RPC functions. Odoo, Jira, Notion, and Slack credentials are encrypted server-side using Fernet.'
-};
+function renderChat() {
+  const t = I18N[lang];
+  const showScores = $('showScores').checked;
+  if (!chat.length) {
+    $('chatBox').innerHTML = `<div class="empty-state">${esc(t.empty)}</div>`;
+    return;
+  }
+  $('chatBox').innerHTML = chat.map((m, idx) => {
+    if (m.role === 'user') {
+      return `<div class="msg user"><div class="msg-head"><strong>${lang==='ar'?'سؤالك':'You'}</strong><span>${esc(m.time||'')}</span></div><div class="msg-body">${esc(m.text)}</div></div>`;
+    }
+    const ok = m.sources && m.sources.length > 0;
+    const srcsHtml = ok ? `<div class="sources"><div class="muted" style="font-weight:600">${esc(t.srcHdr)}</div>${m.sources.map(s => `
+      <div class="src">
+        <div class="src-head">
+          <span class="src-tag">${esc(s.docId)}</span>
+          ${showScores ? `<span class="score-mono">BM25 ${s.bm25} · Cos ${s.cos} · RRF ${s.rrf}</span>` : ''}
+        </div>
+        <div>${highlight(s.text, m.query || '')}</div>
+      </div>`).join('')}</div>` : '';
+    return `
+      <div class="msg">
+        <div class="msg-head">
+          <span class="status ${ok?'':'warn'}">${esc(ok ? t.found : t.notFound)}${m.via==='gemini'?' · Gemini':''}</span>
+          <button class="ghost" type="button" data-copy="${idx}">${esc(t.copy)}</button>
+        </div>
+        <div class="msg-body">${esc(m.text)}</div>
+        ${srcsHtml}
+      </div>`;
+  }).join('');
+  $('chatBox').querySelectorAll('[data-copy]').forEach(btn => {
+    btn.onclick = async () => {
+      const m = chat[Number(btn.dataset.copy)];
+      if (!m) return;
+      await navigator.clipboard.writeText(m.text).catch(()=>{});
+      btn.textContent = I18N[lang].copied;
+      setTimeout(() => btn.textContent = I18N[lang].copy, 1200);
+    };
+  });
+  $('chatBox').scrollTop = $('chatBox').scrollHeight;
+}
 
-const I18N = {
-  ar: { dir:'rtl', langBtn:'EN', title:'FETO-RAG — محرك بحث واسترجاع هجين (عربي / إنجليزي)', docHdr:'المستندات (عربي أو إنجليزي)', addBtn:'فهرسة المستند', uploadBtn:'رفع ملف .txt/.md', clearBtn:'مسح الكل', askHdr:'اسأل مستنداتك', askBtn:'بحث واسترجاع موثّق', aiBtn:'إجابة بـ Gemini 2.5', citeHdr:'المصادر والنتائج الهجينة', saveBtn:'حفظ', keyNote:'يُحفظ في المتصفح فقط', q:'كم يوم اجازة سنوية وهل ينفع الشغل عن بعد؟' },
-  en: { dir:'ltr', langBtn:'عربي', title:'FETO-RAG — Bilingual Hybrid RAG Engine', docHdr:'Documents (Arabic or English)', addBtn:'Index Document', uploadBtn:'Upload .txt/.md', clearBtn:'Clear All', askHdr:'Ask Your Documents', askBtn:'Retrieve Grounded Answer', aiBtn:'Answer with Gemini 2.5', citeHdr:'Citations & Hybrid Scores', saveBtn:'Save', keyNote:'Stored in localStorage only', q:'How does pmfetoai enforce tenant isolation?' }
-};
-let curLang = 'ar';
 function applyLang(l) {
-  curLang = l; const t = I18N[l];
+  lang = l; const t = I18N[l];
   document.documentElement.lang = l; document.documentElement.dir = t.dir;
-  $('langBtn').textContent = t.langBtn; $('titleTxt').textContent = t.title;
-  $('docHdr').textContent = t.docHdr; $('addBtn').textContent = t.addBtn;
-  $('uploadBtn').textContent = t.uploadBtn; $('clearDocsBtn').textContent = t.clearBtn;
-  $('askHdr').textContent = t.askHdr; $('askBtn').textContent = t.askBtn;
-  $('askAiBtn').textContent = t.aiBtn; $('citeHdr').textContent = t.citeHdr;
-  $('saveKeyBtn').textContent = t.saveBtn; $('keyNote').textContent = t.keyNote;
-  $('queryInput').value = t.q;
-  rebuildIndex();
+  $('langBtn').textContent = t.langBtn;
+  $('themeBtn').textContent = document.documentElement.classList.contains('dark') ? t.themeD : t.themeL;
+  $('tSub').textContent = t.sub; $('exportBtn').textContent = t.exportBtn;
+  $('tFilesHdr').textContent = t.filesHdr; $('tDropTitle').textContent = t.dropTitle;
+  $('tDropSub').textContent = t.dropSub; $('tAddHdr').textContent = t.addHdr;
+  $('docTitle').placeholder = t.titlePh; $('docBody').placeholder = t.bodyPh;
+  $('addDocBtn').textContent = t.addDocBtn; $('clearDocsBtn').textContent = t.clearDocs;
+  $('tAdvHdr').textContent = t.advHdr; $('tKeyLbl').textContent = t.keyLbl;
+  $('saveKeyBtn').textContent = t.saveBtn;
+  $('keyStatus').textContent = $('apiKey').value.trim() ? t.keySaved : t.keyEmpty;
+  $('tTopK').textContent = t.topK; $('tChunk').textContent = t.chunk;
+  $('tShowScores').textContent = t.showScores;
+  $('tAskHdr').textContent = t.askHdr; $('clearChatBtn').textContent = t.clearChat;
+  $('queryInput').placeholder = t.askPh; $('askBtn').textContent = t.askBtn;
+  $('suggestions').innerHTML = t.sugs.map(q => `<button class="chip" type="button">${esc(q)}</button>`).join('');
+  $('suggestions').querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => { $('queryInput').value = b.textContent; runAsk(b.textContent); };
+  });
+  rebuild(); renderChat();
 }
 
-$('langBtn').onclick = () => { applyLang(curLang === 'ar' ? 'en' : 'ar'); $('askBtn').click(); };
-$('themeBtn').onclick = () => { const d = document.documentElement.classList.toggle('dark'); $('themeBtn').textContent = d ? 'Light' : 'Dark'; };
+async function handleFiles(fileList) {
+  for (const f of fileList) {
+    let txt = '';
+    if (f.name.toLowerCase().endsWith('.pdf')) {
+      try {
+        if (!window.pdfjsLib) {
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+            s.onload = res; s.onerror = rej; document.head.appendChild(s);
+          });
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        const buf = await f.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        for (let p = 1; p <= Math.min(pdf.numPages, 40); p++) {
+          const pg = await pdf.getPage(p);
+          const c = await pg.getTextContent();
+          txt += c.items.map(it => it.str).join(' ') + '\n';
+        }
+      } catch {
+        alert(lang==='ar' ? `معرفتش أقرأ ملف PDF (${f.name}). جرّب ملف .txt أو الصق النص.` : `Could not parse PDF (${f.name}). Try .txt or paste the text.`);
+        continue;
+      }
+    } else if (f.name.toLowerCase().endsWith('.json')) {
+      try { txt = JSON.stringify(JSON.parse(await f.text()), null, 2); }
+      catch { txt = await f.text(); }
+    } else {
+      txt = await f.text();
+    }
+    const clean = txt.trim();
+    if (!clean) continue;
+    const id = f.name.replace(/\.[^.]+$/, '');
+    const existing = docs.find(d => d.id === id);
+    if (existing) existing.text = clean; else docs.unshift({ id, text: clean });
+  }
+  saveDocs(); rebuild();
+}
+
+async function runAsk(rawQ) {
+  const q = rawQ.trim();
+  if (!q) return;
+  if (!docs.length) { alert(I18N[lang].noFiles); return; }
+  const now = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  chat.push({ role:'user', text: q, time: now });
+  $('queryInput').value = '';
+
+  const results = search(q, Number($('topKSel').value) || 3);
+  let answer = composeLocal(q, results);
+  let via = 'local';
+
+  const key = $('apiKey').value.trim();
+  if (key && results.length) {
+    renderChat();
+    try {
+      const ctx = results.map((r,i) => `[${i+1}] (${r.chunk.docId})\n${r.chunk.text}`).join('\n\n');
+      const instr = lang === 'ar'
+        ? 'جاوب بطريقة طبيعية ومختصرة بالعربي ومن المعلومات اللي في السياق فقط. لو المعلومة مش موجودة قول بصراحة إنها مش في الملفات.'
+        : 'Answer naturally and concisely using only the provided context. If missing, say so plainly.';
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{ parts:[{ text:`${instr}\n\nContext:\n${ctx}\n\nQuestion: ${q}` }] }] })
+      });
+      const data = await resp.json();
+      const gen = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (gen) { answer = gen; via = 'gemini'; }
+    } catch {}
+  }
+
+  chat.push({
+    role:'assistant', text: answer, via, query: q,
+    sources: results.map(r => ({ docId: r.chunk.docId, text: r.chunk.text, bm25: r.bm25, cos: r.cos, rrf: r.rrf }))
+  });
+  saveChat(); renderChat();
+}
+
+// Wire events
+$('askForm').onsubmit = (e) => { e.preventDefault(); runAsk($('queryInput').value); };
+$('langBtn').onclick = () => applyLang(lang === 'ar' ? 'en' : 'ar');
+$('themeBtn').onclick = () => {
+  const d = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('feto_rag_theme', d ? 'dark' : 'light');
+  $('themeBtn').textContent = d ? I18N[lang].themeD : I18N[lang].themeL;
+};
 $('saveKeyBtn').onclick = () => {
   const v = $('apiKey').value.trim();
-  if (v) localStorage.setItem('feto_rag_gemini_key', v); else localStorage.removeItem('feto_rag_gemini_key');
-  $('keyNote').textContent = v ? 'Saved ✓' : 'Cleared';
+  if (v) localStorage.setItem(STORAGE_KEY, v); else localStorage.removeItem(STORAGE_KEY);
+  $('keyStatus').textContent = v ? I18N[lang].keySaved : I18N[lang].keyEmpty;
 };
-$('sampleArBtn').onclick = () => { $('docId').value = 'company_policy_ar'; $('docText').value = SAMPLES.company_policy_ar; $('queryInput').value = I18N.ar.q; };
-$('sampleEnBtn').onclick = () => { $('docId').value = 'pmfeto_architecture_en'; $('docText').value = SAMPLES.pmfeto_architecture_en; $('queryInput').value = I18N.en.q; };
-$('addBtn').onclick = () => {
-  const id = $('docId').value.trim() || `doc_${Object.keys(docs).length+1}`;
-  const txt = $('docText').value.trim(); if (!txt) return;
-  docs[id] = txt; rebuildIndex();
+$('addDocBtn').onclick = () => {
+  const id = $('docTitle').value.trim() || (lang==='ar' ? `ملف ${docs.length+1}` : `File ${docs.length+1}`);
+  const txt = $('docBody').value.trim();
+  if (!txt) return;
+  const ex = docs.find(d => d.id === id);
+  if (ex) ex.text = txt; else docs.unshift({ id, text: txt });
+  $('docTitle').value = ''; $('docBody').value = '';
+  saveDocs(); rebuild();
 };
-$('uploadBtn').onclick = () => $('fileInput').click();
-$('fileInput').onchange = async (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  const txt = await f.text();
-  $('docId').value = f.name.replace(/\.[^.]+$/, '');
-  $('docText').value = txt;
-  docs[$('docId').value] = txt;
-  rebuildIndex();
+$('sampleArBtn').onclick = () => {
+  $('docTitle').value = 'ملاحظات خدمة العملاء';
+  $('docBody').value = 'الرد على رسايل الواتساب بيكون من 10 الصبح لـ 10 بالليل يومياً. أي شكوى تأخير بتتحول لفريق المتابعة ولازم تتقفل خلال 4 ساعات. الدفع متاح كاش أو إنستاباي.';
 };
-$('clearDocsBtn').onclick = () => { docs = {}; rebuildIndex(); $('citesBox').innerHTML = ''; $('answerBox').textContent = '—'; };
-$('askBtn').onclick = () => {
-  const q = $('queryInput').value.trim();
-  const res = hybridSearch(q, 3);
-  renderResult(extractive(q, res), res);
+$('sampleEnBtn').onclick = () => {
+  $('docTitle').value = 'Support SLA';
+  $('docBody').value = 'Live chat support runs 9am–9pm Cairo time. Critical production incidents get a response within 30 minutes and a status update every 2 hours until resolved.';
 };
-$('askAiBtn').onclick = async () => {
-  const key = $('apiKey').value.trim();
-  if (!key) { $('askBtn').click(); return; }
-  const q = $('queryInput').value.trim();
-  const res = hybridSearch(q, 3);
-  const ctx = res.map(r => `[${r.chunk.chunk_id}]\n${r.chunk.text}`).join('\n\n');
-  const instr = curLang === 'ar' ? 'أجب بالعربية فقط وبالاعتماد الحصري على السياق مع ذكر رقم المصدر.' : 'Answer in English strictly from the context and cite chunk IDs.';
-  $('answerBox').textContent = curLang === 'ar' ? 'جاري التوليد...' : 'Generating...';
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: `${instr}\n\nContext:\n${ctx}\n\nQuestion: ${q}` }] }] })
-    });
-    const d = await r.json();
-    const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || extractive(q, res);
-    renderResult(txt, res);
-  } catch { renderResult(extractive(q, res), res); }
+$('clearDocsBtn').onclick = () => { docs = []; saveDocs(); rebuild(); };
+$('clearChatBtn').onclick = () => { chat = []; saveChat(); renderChat(); };
+$('chunkSel').onchange = rebuild;
+$('showScores').onchange = renderChat;
+$('exportBtn').onclick = () => {
+  if (!chat.length) return;
+  const md = chat.map(m => m.role === 'user' ? `## Q: ${m.text}` : `${m.text}\n`).join('\n---\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type:'text/markdown;charset=utf-8' }));
+  a.download = 'feto-rag-chat.md'; a.click(); URL.revokeObjectURL(a.href);
 };
 
-// Boot with both Arabic & English demo docs ready immediately
-docs = { ...SAMPLES };
-$('apiKey').value = localStorage.getItem('feto_rag_gemini_key') || '';
-$('docText').value = SAMPLES.company_policy_ar;
-rebuildIndex();
-$('askBtn').click();
+// Drag & drop + file picker
+$('dropZone').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => handleFiles(e.target.files);
+$('dropZone').ondragover = (e) => { e.preventDefault(); $('dropZone').classList.add('over'); };
+$('dropZone').ondragleave = () => $('dropZone').classList.remove('over');
+$('dropZone').ondrop = (e) => { e.preventDefault(); $('dropZone').classList.remove('over'); handleFiles(e.dataTransfer.files); };
+
+// Boot
+loadState();
+applyLang('ar');
+if (!chat.length) {
+  runAsk('المرتبات بتنزل إمتى؟');
+}
 </script>
-</body></html>
+</body>
+</html>
